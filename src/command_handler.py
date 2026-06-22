@@ -1,4 +1,5 @@
 import logging
+from typing import Final
 
 from google.adk import Runner
 from google.adk.models.google_llm import _ResourceExhaustedError
@@ -7,18 +8,18 @@ from google.genai.types import Content, Part
 
 from gateway_contracts import MessageEvent
 from rest_client import DiscordRestClient
-from agents.orchestration_agent.agent import root_agent
+from agents.catering_agent.agent import root_agent
 
 logger = logging.getLogger("crabot." + __name__)
 
+FONTER: Final = "551147597545340961"
 
 async def handle_command(client: DiscordRestClient, msg: MessageEvent):
-    if msg.author_id != "551147597545340961":  # bot author
+    if msg.author_id != FONTER:
         return
 
-    prompt = msg.content[4 : len(msg.content)]
     await client.send_message(
-        msg.channel_id, await run_agent(msg.author_id, msg.channel_id, prompt)
+        msg.channel_id, await run_agent(msg.author_id, msg.channel_id, msg.content)
     )
 
 

@@ -1,10 +1,11 @@
 import asyncio
-import os
 import logging
-import aiohttp
+import os
 from typing import Final
 
+import aiohttp
 from dotenv import load_dotenv
+
 from command_handler import handle_command
 from gateway_contracts import (
     GatewayOpcode,
@@ -66,7 +67,7 @@ class DiscordGatewayClient:
                 ready = ReadyEvent.from_payload(payload.data)
                 self.session_id = ready.session_id
             elif payload.event_name == "MESSAGE_CREATE":
-                msg = MessageEvent.from_payload(payload.data)
+                msg = MessageEvent.from_payload(payload.data)               
                 logger.info(
                     f"[S->C=MSG] #{msg.channel_id} {msg.author_username}: {msg.content}"
                 )
