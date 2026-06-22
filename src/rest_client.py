@@ -1,9 +1,14 @@
+import logging
+
 from pydantic import BaseModel
 from typing import Final
 
 import aiohttp
 
 DISCORD_API_GATEWAY: Final = "https://discord.com/api/v10/"
+
+
+logger = logging.getLogger(__name__)
 
 
 class MessageRequest(BaseModel):
@@ -21,6 +26,9 @@ class DiscordRestClient:
             headers=self._get_http_headers(),
             json=MessageRequest(content=messsage).model_dump(),
         )
+        if response.status != 200:
+            logger.error(f"error during sending message {await response.content.read()}")
+        
         response.raise_for_status()
 
     def _get_http_headers(self) -> dict[str, str]:

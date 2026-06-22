@@ -1,7 +1,7 @@
 import datetime
 
 from google.adk.agents import LlmAgent
-from google.adk.tools import FunctionTool
+from google.adk.tools import AgentTool, FunctionTool
 
 from agents.diet_analyzer_agent.agent import diet_analyzer_agent
 
@@ -19,7 +19,7 @@ SYSTEM_INSTRUCTION = (
     "details about user catering and its meals, you can also suggest alternatives based on your tools.\n"
     "If user asks questions unrelated to catering/food/diet topics, refuse to answer. Don't show the internal ID's to the user. \n"
     "Once user mentions that he wants to know alternatives or he does not like specific meals, \n"
-    "send possible alternatives to 'diet_analyzer_agent'.\n"
+    "fetch menu with alternatives for that day and send send it to 'diet_analyzer_agent'.\n"
     "\n"
     "SESSION STATE (persists across conversations for this user):\n"
     "- active order ID: {user:active_order?} (user's current catering order, do NOT re-fetch if set)\n"
@@ -35,7 +35,7 @@ SYSTEM_INSTRUCTION = (
     f"Today is {datetime.date.today()}"
 )
 
-catering_agent = LlmAgent(
+root_agent = LlmAgent(
     model="gemini-2.5-flash",
     name="catering_agent",
     description="An agent that can help with catering management, food/diet informations",
@@ -46,7 +46,7 @@ catering_agent = LlmAgent(
         FunctionTool(get_delivery_menu),
         FunctionTool(get_delivery_meal_alternatives),
         FunctionTool(switch_meal),
-        FunctionTool(cancel_delivery)
-    ],
-    sub_agents=[diet_analyzer_agent],
+        FunctionTool(cancel_delivery),
+        AgentTool(diet_analyzer_agent)
+    ]
 )
